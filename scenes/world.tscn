@@ -1,0 +1,176 @@
+[gd_scene format=3 uid="uid://ddf5tpktb1wvh"]
+
+[ext_resource type="Script" uid="uid://dbjnrr8egs87y" path="res://scripts/grid.gd" id="1_nnsk1"]
+[ext_resource type="Script" uid="uid://ctp3cbl6cbrm3" path="res://scripts/snake.gd" id="2_rwgxs"]
+[ext_resource type="Script" uid="uid://dp73uepqqg0va" path="res://scripts/spawner_food.gd" id="3_4wyf3"]
+[ext_resource type="Script" uid="uid://qrmbrghuhens" path="res://scripts/hit_spotter.gd" id="4_k0juu"]
+[ext_resource type="FontFile" uid="uid://bbjy04f8ychiv" path="res://fonts/Bungee-Regular.ttf" id="5_71j4m"]
+
+[sub_resource type="GDScript" id="GDScript_qfnet"]
+resource_name = "cntr_gamestart"
+script/source = "extends Control
+
+
+func _ready() -> void:
+	show()
+	get_tree().set_pause(true)
+	
+	while !Input.is_action_just_pressed(\"start\"): await get_tree().process_frame
+	
+	get_tree().set_pause(false)
+	create_tween().tween_property(self, \"modulate:a\", 0, .2)
+"
+
+[sub_resource type="GDScript" id="GDScript_71j4m"]
+script/source = "extends Control
+
+
+func _ready() -> void:
+	hide()
+	modulate.a = 0
+	
+	Game.gameover.connect(_on_gameover)
+
+func _on_gameover() -> void:
+	show()
+	create_tween().tween_property(self, \"modulate:a\", 1, .2)
+
+	while !Input.is_action_pressed(\"start\"): await get_tree().process_frame
+	Game.restart()
+"
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_qfnet"]
+bg_color = Color(0, 0, 0, 1)
+
+[sub_resource type="GDScript" id="GDScript_i7141"]
+resource_name = "lbl_score"
+script/source = "extends Label
+
+var tween : Tween
+
+func _ready() -> void:
+	modulate.a = 0
+	
+	Game.gameover.connect(_on_gameover)
+	Game.score_changed.connect(_on_score_changed)
+
+
+func _process(delta: float) -> void:
+	pass
+	
+func _on_score_changed(score: int) -> void:
+	text = str(score)
+	
+	if tween and tween.is_running(): tween.kill()
+	tween = create_tween().set_trans(Tween.TRANS_SINE)
+	tween.tween_property(self, \"modulate:a\", 1, .5).set_ease(Tween.EASE_OUT)
+	tween.tween_property(self, \"modulate:a\", 0, .5).set_ease(Tween.EASE_IN)
+
+func _on_gameover() -> void:
+	if tween and tween.is_running(): tween.kill()
+	tween = create_tween().set_trans(Tween.TRANS_SINE)
+	tween.tween_property(self, \"modulate:a\", 1, .5).set_ease(Tween.EASE_IN)
+"
+
+[node name="world" type="Node2D" unique_id=1975401078]
+
+[node name="grid" type="Node2D" parent="." unique_id=999152198]
+script = ExtResource("1_nnsk1")
+
+[node name="snake" type="Node2D" parent="." unique_id=1534713017]
+unique_name_in_owner = true
+script = ExtResource("2_rwgxs")
+
+[node name="spawner food" type="Node2D" parent="." unique_id=100469684]
+script = ExtResource("3_4wyf3")
+
+[node name="hit_spotter" type="Node2D" parent="." unique_id=39285205]
+script = ExtResource("4_k0juu")
+
+[node name="hud" type="CanvasLayer" parent="." unique_id=930814446]
+
+[node name="cntr_gamestart" type="Control" parent="hud" unique_id=1076653399]
+visible = false
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = SubResource("GDScript_qfnet")
+
+[node name="color_rect" type="ColorRect" parent="hud/cntr_gamestart" unique_id=1278927959]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0.003921569, 0.0627451, 0.13725491, 0.6431373)
+
+[node name="lbl_gamestart" type="Label" parent="hud/cntr_gamestart" unique_id=1238889186]
+custom_minimum_size = Vector2(96, 0)
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -0.5
+offset_top = -11.5
+offset_right = 0.5
+offset_bottom = 11.5
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_fonts/font = ExtResource("5_71j4m")
+text = "PRESS [ENTER] TO PLAY"
+
+[node name="cntr_gameover" type="Control" parent="hud" unique_id=34854662]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = SubResource("GDScript_71j4m")
+
+[node name="color_rect" type="ColorRect" parent="hud/cntr_gameover" unique_id=714951394]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0.003921569, 0.0627451, 0.13725491, 0.6431373)
+
+[node name="lbl_gameover" type="Label" parent="hud/cntr_gameover" unique_id=897905978]
+custom_minimum_size = Vector2(96, 0)
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -0.5
+offset_top = -11.5
+offset_right = 0.5
+offset_bottom = 11.5
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_fonts/font = ExtResource("5_71j4m")
+text = "PRESS [ENTER] TO PLAY AGAIN"
+
+[node name="lbl_score" type="Label" parent="hud" unique_id=1937296340]
+anchors_preset = 5
+anchor_left = 0.5
+anchor_right = 0.5
+offset_left = -44.0
+offset_right = 53.0
+offset_bottom = 23.0
+grow_horizontal = 2
+theme_override_fonts/font = ExtResource("5_71j4m")
+theme_override_styles/normal = SubResource("StyleBoxFlat_qfnet")
+text = "Game Over"
+horizontal_alignment = 1
+vertical_alignment = 1
+script = SubResource("GDScript_i7141")
